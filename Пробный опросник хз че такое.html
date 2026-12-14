@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Опросник</title>
+<style>
+  :root {
+    --bg: #0b0b0b;
+    --card-bg: #12161f;
+    --card-border: #ffd666;
+    --text: #e6e6e6;
+    --muted: #9aa0a6;
+    --accent: #ffd666;
+    --accent-hover: #ffd666;
+    --accent-text: #000;
+    --border: rgba(255,214,102,.2);
+    --result-bg: #0f0f12;
+    --option-bg: #1a1f28;
+    --option-border: rgba(255,214,102,.3);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .card {
+    background: var(--card-bg);
+    border-radius: 24px;
+    padding: 24px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 12px 32px rgba(0,0,0,.4);
+    border: 1px solid var(--card-border);
+    position: relative;
+    overflow: hidden;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(circle at 50% 50%, rgba(255,214,102,.15) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  h1 { font-size: 20px; margin: 0 0 20px; position: relative; z-index: 1; }
+  .questions-wrapper {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-right: 8px;
+    position: relative; z-index: 1;
+  }
+  .question { margin-bottom: 24px; position: relative; z-index: 1; }
+  .question h3 { margin: 0 0 10px; font-size: 16px; }
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .option {
+    display: flex;
+    align-items: center;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--option-border);
+    background: var(--option-bg);
+    cursor: pointer;
+    transition: all .2s;
+    position: relative;
+    z-index: 1;
+  }
+  .option:hover { border-color: var(--accent); background: rgba(255,214,102,.08); }
+  .option input {
+    width: 18px; height: 18px;
+    margin-right: 12px;
+    accent-color: var(--accent);
+  }
+  .actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 12px;
+    position: relative; z-index: 1;
+  }
+  button {
+    padding: 12px 24px;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all .2s;
+    position: relative; z-index: 1;
+  }
+  .btn-next {
+    background: var(--accent);
+    color: var(--accent-text);
+    border: 1px solid var(--accent);
+  }
+  .btn-next:hover { background: var(--accent-hover); }
+  .result-modal {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 16px;
+  }
+  .result-card {
+    background: var(--result-bg);
+    border-radius: 24px;
+    width: 100%;
+    max-width: 420px;
+    padding: 24px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.6);
+    border: 1px solid var(--card-border);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .result-title {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0 0 8px;
+    text-align: center;
+    color: var(--accent);
+  }
+  .result-sub {
+    font-size: 13px;
+    color: var(--muted);
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .result-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 300px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .result-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,214,102,.2);
+    font-size: 15px;
+  }
+  .result-item:last-child { border-bottom: none; }
+  .result-item span:first-child { color: var(--muted); }
+  .result-btn {
+    width: 100%;
+    margin-top: 12px;
+    padding: 14px;
+    background: var(--accent);
+    color: var(--accent-text);
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .result-btn:hover { background: var(--accent-hover); }
+  .finish-screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: var(--muted);
+    font-size: 18px;
+    height: 100%;
+    padding: 24px;
+    position: relative; z-index: 1;
+  }
+  .finish-screen h2 { font-size: 24px; color: var(--accent); margin-bottom: 12px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Опросник</h1>
+  <div class="questions-wrapper" id="questionsWrapper">
+    <div class="question" data-q="1">
+      <h3>1) Что ты сегодня кушал?</h3>
+      <div class="options">
+        <label class="option"><input type="radio" name="q1" value="суп"> суп</label>
+        <label class="option"><input type="radio" name="q1" value="макароны"> макароны</label>
+        <label class="option"><input type="radio" name="q1" value="чай с печеньем"> чай с печеньем</label>
+      </div>
+    </div>
+    <div class="question" data-q="2">
+      <h3>2) Сколько было пар?</h3>
+      <div class="options">
+        <label class="option"><input type="radio" name="q2" value="1 пара"> 1 пара</label>
+        <label class="option"><input type="radio" name="q2" value="2 пары"> 2 пары</label>
+        <label class="option"><input type="radio" name="q2" value="3 пары"> 3 пары</label>
+        <label class="option"><input type="radio" name="q2" value="4 пары"> 4 пары</label>
+      </div>
+    </div>
+    <div class="question" data-q="3">
+      <h3>3) Что делал на паре?</h3>
+      <div class="options">
+        <label class="option"><input type="radio" name="q3" value="спал"> спал</label>
+        <label class="option"><input type="radio" name="q3" value="отвечал"> отвечал</label>
+        <label class="template" name="q3" value="разговаривал с другом/подругой"> разговаривал с другом/подругой</label>
+      </div>
+    </div>
+    <div class="question" data-q="4">
+      <h3>4) Какая была третья пара?</h3>
+      <div class="options">
+        <label class="option"><input type="radio" name="q4" value="математика"> математика</label>
+        <label class="option"><input type="radio" name="q4" value="физика"> физика</label>
+        <label class="option"><input type="radio" name="q4" value="английский"> английский</label>
+        <label class="option"><input type="radio" name="q4" value="биология"> биология</label>
+      </div>
+    </div>
+    <div class="question" data-q="5">
+      <h3>5) Что произошло на обеде?</h3>
+      <div class="options">
+        <label class="option"><input type="radio" name="q5" value="дрались"> дрались</label>
+        <label class="option"><input type="radio" name="q5" value="кушал"> кушал</label>
+        <label class="option"><input type="radio" name="q5" value="гулял с одногрупниками"> гулял с одногрупниками</label>
+      </div>
+    </div>
+  </div>
+  <div class="actions">
+    <button type="button" class="btn-next" id="next">Далее</button>
+  </div>
+</div>
+
+<!-- Экран завершения -->
+<div class="finish-screen" id="finishScreen">
+  <h2>Спасибо за ответы!</h2>
+  <p>Результаты отправлены организатору, спасибо что уделили время. результаты опросника будут известны 15.12 числа</p>
+</div>
+
+<!-- Модальное окно результатов -->
+<div class="result-modal" id="resultModal" style="display:none;">
+  <div class="result-card">
+    <h3 class="result-title">«Спасибо за ответы»</h3>
+    <p class="result-sub" id="resultSub">Вы ответили на 0 из 5 вопросов</p>
+    <div class="result-list" id="resultList"></div>
+    <button class="result-btn" id="closeResult">Завершить</button>
+  </div>
+</div>
+
+<script>
+  const questions = document.querySelectorAll('.question');
+  const questionsWrapper = document.getElementById('questionsWrapper');
+  const nextBtn = document.getElementById('next');
+  const resultModal = document.getElementById('resultModal');
+  const resultSub = document.getElementById('resultSub');
+  const resultList = document.getElementById('resultList');
+  const closeResult = document.getElementById('closeResult');
+  const finishScreen = document.getElementById('finishScreen');
+
+  let current = 0;
+  const answers = {};
+  const labels = [
+    'Что ты сегодня кушал?',
+    'Сколько было пар?',
+    'Что делал на паре?',
+    'Какая была третья пара?',
+    'Что произошло на обеде?'
+  ];
+
+  function showQuestion(i) {
+    questions.forEach((q, idx) => {
+      q.style.display = idx === i ? 'block' : 'none';
+    });
+    if (i === questions.length - 1) {
+      nextBtn.textContent = 'Завершить';
+    } else {
+      nextBtn.textContent = 'Далее';
+    }
+    questions[i].scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function getAnswer(q) {
+    const radio = q.querySelector('input[name=q' + (q.dataset.q) + ']:checked');
+    return radio ? radio.value : null;
+  }
+
+  nextBtn.addEventListener('click', () => {
+    const q = questions[current];
+    const ans = getAnswer(q);
+    if (!ans) {
+      alert('Выбери вариант ответа');
+      return;
+    }
+    answers[current + 1] = ans;
+
+    if (current < questions.length - 1) {
+      current++;
+      showQuestion(current);
+    } else {
+      // Показываем результаты
+      resultSub.textContent = `Вы ответили на {questions.length} из {questions.length} вопросов`;
+      resultList.innerHTML = '';
+      for (let i = 1; i <= questions.length; i++) {
+        const item = document.createElement('div');
+        item.className = 'result-item';
+        item.innerHTML = `<span>{labels[i-1]}</span> – <span>{answers[i] || 'не отвечено'}</span>`;
+        resultList.appendChild(item);
+      }
+      resultModal.style.display = 'flex';
+    }
+  });
+
+  closeResult.addEventListener('click', () => {
+    resultModal.style.display = 'none';
+    document.querySelector('.card').style.display = 'none';
+    finishScreen.style.display = 'flex';
+  });
+
+  showQuestion(0);
+</script>
+</body>
+</html>
